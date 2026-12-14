@@ -11,6 +11,7 @@ const SERVER_ROUTE: Route = { path: '/', query: new URLSearchParams() };
 
 function readLocation(): string {
   if (typeof window === 'undefined') return '/';
+  if (window.location.hash.startsWith('#/')) return window.location.hash.slice(1);
   return (window.location.pathname || '/') + window.location.search;
 }
 

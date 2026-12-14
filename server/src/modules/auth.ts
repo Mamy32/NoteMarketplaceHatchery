@@ -56,7 +56,7 @@ export async function issueEmailToken(ctx: Ctx, userId: string, type: 'VERIFY_EM
   return token;
 }
 
-const appLink = (ctx: Ctx, route: string) => `${ctx.env.APP_URL.replace(/\/$/, '')}/#${route}`;
+const appLink = (ctx: Ctx, route: string) => `${ctx.env.APP_URL.replace(/\/$/, '')}${route}`;
 
 export async function sendVerification(ctx: Ctx, user: { id: string; email: string }, name: string) {
   const token = await issueEmailToken(ctx, user.id, 'VERIFY_EMAIL');
