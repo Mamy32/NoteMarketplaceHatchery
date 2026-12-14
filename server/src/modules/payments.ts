@@ -54,6 +54,32 @@ export function paymentsRouter(ctx: Ctx) {
     return { amount: note.price, noteId: note.id, description: `BombaNotes note: ${note.title}` };
   }
 
+  r.post('/payments/demo-confirm', requireVerified, async (req, res) => {
+    const me = currentUser(req);
+    const input = purposeSchema.parse(req.body);
+    const { amount, noteId } = await priceFor(me.id, input);
+    const merchantOrderId = `DEMO${Date.now().toString(36).toUpperCase()}${randomBytes(3).toString('hex').toUpperCase()}`;
+    const payment = await db.payment.create({
+      data: {
+        userId: me.id,
+        purpose: input.purpose,
+        noteId,
+        merchantOrderId,
+        amount,
+        status: 'PENDING',
+        paymentMethod: 'DEMO',
+        expiresAt: new Date(Date.now() + 60 * 60_000),
+      },
+    });
+    const outcome = await settlePayment(db, log, merchantOrderId, {
+      statusCode: '00',
+      amount,
+      reference: `DEMO-${merchantOrderId}`,
+    });
+    const updated = await db.payment.findUniqueOrThrow({ where: { id: payment.id }, include: { note: { select: { id: true, title: true } } } });
+    res.status(201).json(ok({ ...paymentDto(updated), outcome }));
+  });
+
   r.get('/payments/methods', requireVerified, async (req, res) => {
     const me = currentUser(req);
     const input = purposeSchema.parse(req.query);
