@@ -212,14 +212,14 @@ function FooterCol({ title, links }: { title: string; links: [string, string][] 
 
 export function Shell({ children }: { children: ReactNode }) {
   return (
+    <div className="flex min-h-screen flex-col">
       <button
         type="button"
-        onClick={() => document.getElementById('main')?.focus()}
+        onClick={() => document.getElementById("main")?.focus()}
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
       >
         Skip to content
       </button>
-    <div className="flex min-h-screen flex-col">
       <Header />
       <div className="flex-1 pb-20">{children}</div>
       <Footer />
